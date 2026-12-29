@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a0e1f">
+<title>Telecomando TVCast</title>
+<style>
+  :root{
+    --bg:#0a0e1f; --bg2:#121936;
+    --glass:rgba(255,255,255,.07); --glass-br:rgba(255,255,255,.14);
+    --accent:#4d8bff; --accent-glow:rgba(77,139,255,.55);
+    --txt:#eaf0ff; --txt-dim:rgba(234,240,255,.78);
+    --ok:#2f6bff;
+    --gap:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:radial-gradient(130% 90% at 50% 0%,var(--bg2),var(--bg) 70%);
+    color:var(--txt); font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    gap:18px; user-select:none; overflow:hidden; min-height:100%;
+  }
+  /* intestazione: stato connessione */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .brand{font-weight:700;letter-spacing:-.02em;font-size:20px;}
+  .brand span{color:var(--accent);}
+  .status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt-dim);
+    background:var(--glass);border:1px solid var(--glass-br);border-radius:999px;padding:7px 13px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:#ff5a6a;box-shadow:0 0 8px #ff5a6a;}
+  .status.on .dot{background:#3ad29f;box-shadow:0 0 8px #3ad29f;}
+
+  /* griglia pulsanti */
+  button{font:inherit;color:var(--txt);border:1px solid var(--glass-br);background:var(--glass);
+    border-radius:18px;outline:none;cursor:pointer;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    transition:transform .06s ease, background .12s ease, box-shadow .12s ease;}
+  button:active{transform:scale(.93);background:rgba(77,139,255,.22);}
+  button:focus-visible{box-shadow:0 0 0 3px var(--accent-glow);}
+
+  /* D-pad */
+  .pad{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;}
+  .cross{
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    gap:var(--gap);width:min(86vw,360px);aspect-ratio:1/1;max-height:52vh;
+  }
+  .cross button{font-size:30px;display:flex;align-items:center;justify-content:center;}
+  .up{grid-area:1/2;} .left{grid-area:2/1;} .right{grid-area:2/3;} .down{grid-area:3/2;}
+  .ok{grid-area:2/2;font-size:22px;font-weight:700;border-radius:50%;
+    background:radial-gradient(120% 120% at 50% 30%,#5f90ff,var(--ok));
+    border:none;box-shadow:0 8px 24px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.4);}
+  .cross .corner{background:transparent;border:none;pointer-events:none;}
+
+  /* riga azioni */
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);}
+  .row.three{grid-template-columns:1fr 1fr 1fr;}
+  .row button{height:60px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+  /* tastiera */
+  .kbd{display:flex;gap:var(--gap);}
+  .kbd input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--txt);
+    background:var(--glass);border:1px solid var(--glass-br);border-radius:16px;padding:0 16px;height:56px;}
+  .kbd input::placeholder{color:var(--txt-dim);}
+  .kbd button{width:92px;height:56px;font-weight:700;background:rgba(77,139,255,.22);}
+
+  /* log demo */
+  .log{font-size:12.5px;color:var(--txt-dim);text-align:center;min-height:16px;
+    font-variant-numeric:tabular-nums;}
+  .glyph{font-size:1em;line-height:1;}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">TV<span>Cast</span> · telecomando</div>
+    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">non collegato</span></div>
+  </div>
+
+  <div class="pad">
+    <div class="cross" role="group" aria-label="Direzioni">
+      <span class="corner"></span>
+      <button class="up"    data-key="up"    aria-label="Su">▲</button>
+      <span class="corner"></span>
+      <button class="left"  data-key="left"  aria-label="Sinistra">◀</button>
+      <button class="ok"    data-key="ok"    aria-label="OK">OK</button>
+      <button class="right" data-key="right" aria-label="Destra">▶</button>
+      <span class="corner"></span>
+      <button class="down"  data-key="down"  aria-label="Giù">▼</button>
+      <span class="corner"></span>
+    </div>
+  </div>
+
+  <div class="row three">
+    <button data-key="back"    aria-label="Indietro"><span class="glyph">↩</span> Indietro</button>
+    <button data-key="home"    aria-label="Home"><span class="glyph">⌂</span> Home</button>
+    <button data-key="voldown" aria-label="Volume giù">Vol −</button>
+  </div>
+  <div class="row">
+    <button data-key="volup" aria-label="Volume su">Vol +</button>
+    <button data-key="mute"  aria-label="Muto">Muto</button>
+  </div>
+
+  <form class="kbd" id="kbdForm" autocomplete="off">
+    <input id="kbd" type="text" placeholder="Scrivi nella TV…" enterkeyhint="send" aria-label="Testo da inviare alla TV">
+    <button type="submit">Invia</button>
+  </form>
+
+  <div class="log" id="log">in attesa di collegamento…</div>
+
+<script>
+(function(){
+  "use strict";
+  var log = document.getElementById('log');
+  var statusEl = document.getElementById('status');
+  var statusTxt = document.getElementById('statusTxt');
+
+  // Trasporto: relay sulla TV. L'URL arriva da ?relay=... altrimenti stessa origine, porta 8765.
+  function relayUrl(){
+    var p = new URLSearchParams(location.search).get('relay');
+    if(p) return p;
+    return 'ws://' + location.host + '/ws';
+  }
+
+  var ws = null, connected = false, retry = null;
+  function setStatus(on){
+    connected = on;
+    statusEl.classList.toggle('on', on);
+    statusTxt.textContent = on ? 'collegato' : 'non collegato';
+  }
+  function connect(){
+    try{ ws = new WebSocket(relayUrl()); }catch(e){ return schedule(); }
+    ws.onopen = function(){ setStatus(true); log.textContent = 'collegato alla TV'; };
+    // nota: onclose non tocca il log, così l'ultimo comando resta visibile in demo
+    ws.onclose = function(){ setStatus(false); schedule(); };
+    ws.onerror = function(){ try{ws.close();}catch(e){} };
+  }
+  function schedule(){ clearTimeout(retry); retry = setTimeout(connect, 1500); }
+
+  function send(obj){
+    if(connected && ws && ws.readyState === 1){ ws.send(JSON.stringify(obj)); }
+    else { log.textContent = 'demo → ' + (obj.t === 'text' ? ('testo: ' + obj.v) : obj.k); }
+    if(navigator.vibrate) navigator.vibrate(12);
+  }
+
+  // Un solo gestore per tutti i tasti; pointerdown = reattivo come un telecomando.
+  document.addEventListener('pointerdown', function(e){
+    var b = e.target.closest('button[data-key]');
+    if(!b) return;
+    e.preventDefault();
+    send({ t:'key', k:b.getAttribute('data-key') });
+  });
+  // Evita il doppio invio: niente click dopo il pointerdown.
+  document.addEventListener('click', function(e){
+    if(e.target.closest('button[data-key]')) e.preventDefault();
+  });
+
+  var form = document.getElementById('kbdForm');
+  var kbd = document.getElementById('kbd');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = kbd.value;
+    if(v){ send({ t:'text', v:v }); kbd.value=''; }
+    kbd.blur();
+  });
+
+  setStatus(false);
+  connect();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "tvcast-telecomando",
+  "version": "0.1.0",
+  "appName": "TVCast Telecomando",
+  "packageType": "mods",
+  "websiteURL": "about:blank",
+  "main": "noop.js",
+  "serviceFile": "service.js",
+  "evaluateScriptOnDocumentStart": false,
+  "keys": []
+}
